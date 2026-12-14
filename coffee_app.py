@@ -8,7 +8,7 @@
 
 #Run command: "python3 -m streamlit run coffee_app.py"
 
-#[DEPLOY]
+#[DEPLOY] https://manhattan-coffee-shops-app-rpwkhpqhti69g8k3eabqvw.streamlit.app/
 
 from pathlib import Path
 
