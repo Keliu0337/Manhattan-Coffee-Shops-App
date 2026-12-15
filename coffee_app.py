@@ -14,6 +14,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
+import pydeck as pdk
 import streamlit as st
 st.image('coffee.jpg',width=400)
 
@@ -136,6 +137,29 @@ def maketable(rows, columns, new_names):
     table.columns = new_names
     return table
 
+def score_color(score):
+    if score <= GRADE_LIMITS['A']:
+        return [35, 117, 108, 190]
+    if score <= GRADE_LIMITS['B']:
+        return [230, 160, 40, 200]
+    return [173, 67, 47, 210]
+
+def make_map(shops):
+    map_data = shops[['dba', 'address', 'score', 'latitude', 'longitude']].copy()
+    map_data['score'] = map_data['score'].astype(int)
+    map_data['color'] = map_data['score'].apply(score_color)
+
+    layer = pdk.Layer('ScatterplotLayer', data=map_data,
+                      get_position='[longitude, latitude]',
+                      get_fill_color='color', get_radius=40,
+                      radius_min_pixels=4, pickable=True)
+    view = pdk.ViewState(latitude=40.78, longitude=-73.97, zoom=11)
+    tooltip = {'html': '<b>{dba}</b><br/>{address}<br/>Score: {score}'}
+    return pdk.Deck(layers=[layer], initial_view_state=view, tooltip=tooltip)
+
+def show_score_map(inspections):
+    st.subheader('Which coffee shops have a score below the chosen grade limit?')
+
 def show_score_map(inspections):
     st.subheader('Show shops with this grade or better')
     missing = [col for col in MAP_COLUMNS if col not in inspections.columns] # [INPUT_CHECK]
@@ -164,7 +188,7 @@ def show_score_map(inspections):
         st.info('No shops match this grade limit.')
         return
 
-    st.map(shops[['latitude', 'longitude']])
+    st.pydeck_chart(make_map(shops))
 
     table = maketable(shops,
                        ['dba', 'address', 'score', 'inspection_date'],
@@ -265,8 +289,6 @@ def show_grade_results(inspections):
     st.write("Note: a grade only shows how one inspection went. N and Z shops "
              "are not always worse, their grade just is not final yet.")
 
-
-# ================================ main ================================
 
 def main():
     st.title("Manhattan Coffee Shop Inspections")
