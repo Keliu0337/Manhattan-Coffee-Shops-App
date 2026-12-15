@@ -9,6 +9,8 @@
 
 #[DEPLOY] https://manhattan-coffee-shops-app-rpwkhpqhti69g8k3eabqvw.streamlit.app/
 
+st.image('coffee.jpg',width=400)
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
