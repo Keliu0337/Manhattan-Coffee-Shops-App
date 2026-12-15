@@ -1,4 +1,3 @@
-
 #Manhattan Coffee Shop Inspections
 #Karolos Fix, Ke Liu, David Kioumejian, Sophie Cini, Kiann Hiranandani, CS230 Section 4
 
@@ -13,11 +12,16 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-import pandas as pd
 import pydeck as pdk
+import pandas as pd
 import streamlit as st
-st.image('coffee.jpg',width=400)
 
+# # [STR_CLEAN] IDENTIFY & EXPLAIN
+# This function cleans building numbers, street names, and shop names
+# .str.strip() removes leaving and trailing spaces
+# .str.split() followed by .str.join (" " )reduces repeated whitespace
+# in street names to single spaces
+#Trace: "WEST 145 STREET" becomes ["WEST", "145", "STREET"] then "WEST 145 STREET". Building "410" becomes "410"
 def load_inspections(filename):
     inspections = pd.read_csv(filename, dtype={"building": str})
     inspections = inspections.drop_duplicates().copy()
@@ -131,7 +135,7 @@ def fix_missing_coordinates(inspections):
         rows = inspections["camis"] == camis
         fixed.loc[rows, ["latitude", "longitude"]] = [lat, lon]
     return fixed
-#[REUSE_FUNC]
+
 def maketable(rows, columns, new_names):
     table = rows[columns].copy()
     table.columns = new_names
@@ -195,6 +199,10 @@ def show_score_map(inspections):
                        ['Shop', 'Address', 'Score', 'Last inspection'])
     st.dataframe(table.sort_values('Score').set_index('Shop'))
 
+# # [DICT_DRIVEN] IDENTIFY & EXPLAIN
+# This dictionary connects grade codes to explinaitons.
+# show_grade_results() displays GRADE_LABELS[grade]
+#Example: selected "A" retirives the explanation under "A"
 GRADE_LABELS = {
     "A": "A means 0 to 13 violation points (best grade)",
     "B": "B means 14 to 27 violation points",
@@ -215,13 +223,14 @@ def latest_grades(inspections):
     latest = graded.drop_duplicates("camis")
 
 
-    zips = []
-    for code in latest["zipcode"]:
-        if code > 0:
-            zips.append(str(int(code)))
-        else:
-            zips.append("Unknown")
-    latest["zip"] = zips
+    # # [LIST_COMP] REVISE/REWRITE
+# Replaced the original loop with a list comprehension
+# Example: 10001.0 becomes "10001"; nonpositive or missing
+# numeric ZIP values become "unknown"
+    latest["zip"] = [
+        str(int(code)) if code > 0 else "unknown"
+        for code in latest["zipcode"]
+    ]
     return latest
 
 
@@ -253,6 +262,14 @@ def show_grade_results(inspections):
 
     grades_in_data = list(latest["grade"].unique())
     grade_options = [g for g in GRADE_LABELS if g in grades_in_data]
+        # #[INPUT_CHECK] AUGMENT
+    # Records may exist without any recongized grade codes.
+    # Example: only grade "X" produces an empty options list
+    #$ display a message and stop before creating the dropdown
+    if not grade_options:
+        st.info("No recognized grade codes were found in the data.")
+        return
+
     grade = st.selectbox("Choose a grade", grade_options)
     st.write(GRADE_LABELS[grade])
 
@@ -290,7 +307,12 @@ def show_grade_results(inspections):
              "are not always worse, their grade just is not final yet.")
 
 
+# ================================ main ================================
+
 def main():
+    image = Path(__file__).parent / "images" / "coffee.jpg"
+    if image.exists():
+        st.image(str(image), width=400)
     st.title("Manhattan Coffee Shop Inspections")
     filename = Path(__file__).with_name("manhattan_coffee_shop_violations.csv")
     try:
