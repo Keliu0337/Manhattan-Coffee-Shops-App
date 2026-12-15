@@ -9,8 +9,6 @@
 
 #[DEPLOY] https://manhattan-coffee-shops-app-rpwkhpqhti69g8k3eabqvw.streamlit.app/
 
-st.image('coffee.jpg',width=400)
-
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -24,6 +22,9 @@ import streamlit as st
 # .str.split() followed by .str.join (" " )reduces repeated whitespace
 # in street names to single spaces
 #Trace: "WEST 145 STREET" becomes ["WEST", "145", "STREET"] then "WEST 145 STREET". Building "410" becomes "410"
+
+st.image('coffee.jpg',width=400)
+
 def load_inspections(filename):
     inspections = pd.read_csv(filename, dtype={"building": str})
     inspections = inspections.drop_duplicates().copy()
